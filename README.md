@@ -12,7 +12,9 @@
 
 ## Button Syntax
 
-Use a code block with the language kenku to define one or more buttons. Each line creates a new button.
+Use a code block with the language `kenku` to define one or more buttons. Each line creates a new button.
+
+### Single action (one line = one button)
 
 ````markdown
 ```kenku
@@ -21,16 +23,32 @@ id=<UUID>,label=Funny Sounds,action=play,type=soundboard
 ```
 ````
 
+### Multiple actions (one button = several audios)
+
+You can define one button that triggers multiple Kenku actions in sequence by using `mood` (or `actions`) with an array. In `mood` items, `action` defaults to `play` (so you can omit it).
+
+- `mood` is optional.
+- When `mood` is provided, it is used as the action list and the top-level `id`, `action`, and `type` parameters are not used (use `label` at top level for the button text).
+- When `mood` is provided, the button first stops all currently playing Kenku audio (playlist + soundboard sounds), then runs the listed actions in order.
+
+````markdown
+```kenku
+label=Scene,mood=[{id:"<UUID>",type:"playlist"},{id:"<UUID>",type:"soundboard"}]
+```
+````
+
+This creates a single "Scene" button that stops all current audio first, then runs the listed mood actions (defaulting to `play` unless you set `action`).
+
 ### Example
 
 ````markdown
 ```kenku
 id=123e4567-e89b-12d3-a456-426614174000,label=Epic Music,action=play,type=playlist
-id=abcdefab-cdef-abcd-efab-cdefabcdefab,label=Laugh Track,action=play,type=soundboard
+label=Battle,mood=[{id:"123e4567-e89b-12d3-a456-426614174000",type:"playlist"},{id:"abcdefab-cdef-abcd-efab-cdefabcdefab",type:"soundboard"}]
 ```
 ````
 
-This block will render two buttons: "Epic Music" and "Laugh Track", each triggering the corresponding item in KenkuFM.
+The first line renders one button. The second line renders one button that launches multiple audios.
 
 ## Settings
 
@@ -38,12 +56,23 @@ In the plugin settings, you can configure the **base URL** of your KenkuFM serve
 
 ## Supported Parameters
 
+### Single-action button
+
 | Parameter | Required           | Description                                            |
 | --------- | ------------------ | ------------------------------------------------------ |
-| `id`      | ✅                | UUID of the playlist or soundboard to control          |
-| `label`   | (default=Music)    | Text shown on the button                               |
-| `action`  | (default=play)     | Action to perform (`play` or `stop`)                   |
-| `type`    | (defqult=playlist) | Type of item (`playlist` or `soundboard`)              |
+| `id`      | ✅                 | UUID of the playlist or soundboard to control          |
+| `label`   | optional (default: `Music`) | Text shown on the button                        |
+| `action`  | optional (default: `play`)  | Action to perform (`play` or `stop`)            |
+| `type`    | optional (default: `playlist`) | Type of item (`playlist` or `soundboard`)    |
+
+### Multi-action button
+
+| Parameter | Required | Description |
+| --- | --- | --- |
+| `label` | optional (default: `Play`) | Text shown on the button |
+| `mood` (or `actions`) | ✅ | Array of action objects: `{id:"...", type:"playlist"\|"soundboard", action?:"play"\|"stop"}` (`action` defaults to `play`) |
+
+`mood` is optional overall (use single-action format when you don't need it). When `mood` is present, top-level `id`, `action`, and `type` are ignored/excluded.
 
 ## Manually installing the plugin
 
